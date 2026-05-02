@@ -59,6 +59,8 @@ export default function DiscoverScreen() {
   }, []);
 
   async function fetchEvents() {
+     console.log('URL:', process.env.EXPO_PUBLIC_SUPABASE_URL);
+  console.log('KEY:', process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
     const { data, error } = await supabase
       .from('events')
       .select(`*, event_media(*)`)
