@@ -7,8 +7,6 @@ import {
 import MapView, { Marker, Callout } from 'react-native-maps';
 import { supabase } from '@/lib/supabase';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
 type MediaItem = {
   id: string;
   media_type: 'book' | 'movie' | 'tv_show';
@@ -32,8 +30,6 @@ type Event = {
   event_media: MediaItem[];
 };
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 const AUCKLAND_REGION = {
@@ -53,8 +49,6 @@ const MEDIA_META: Record<string, { emoji: string; label: string }> = {
   theme:   { emoji: '✨', label: 'Theme' },
 };
 
-// ─── Screen ───────────────────────────────────────────────────────────────────
-
 export default function DiscoverScreen() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,11 +65,8 @@ export default function DiscoverScreen() {
       .gte('event_date', new Date().toISOString())
       .order('event_date', { ascending: true });
 
-    if (error) {
-      console.error('Error fetching events:', error.message);
-    } else {
-      setEvents(data ?? []);
-    }
+    if (error) console.error('Error:', error.message);
+    else setEvents(data ?? []);
     setLoading(false);
   }
 
@@ -97,8 +88,6 @@ export default function DiscoverScreen() {
     return items.length > 2 ? `${shown} +${items.length - 2} more` : shown;
   }
 
-  // ─── Loading state ──────────────────────────────────────────────────────────
-
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -107,8 +96,6 @@ export default function DiscoverScreen() {
       </View>
     );
   }
-
-  // ─── Main render ────────────────────────────────────────────────────────────
 
   return (
     <View style={styles.container}>
@@ -147,7 +134,6 @@ export default function DiscoverScreen() {
           renderItem={({ item, index }) => {
             const meta = MEDIA_META[item.media_type] ?? MEDIA_META.mixed;
             const pinColour = PIN_COLOURS[index % PIN_COLOURS.length];
-
             return (
               <TouchableOpacity
                 style={[
@@ -157,12 +143,10 @@ export default function DiscoverScreen() {
                 onPress={() => setSelectedEvent(item)}
                 activeOpacity={0.85}
               >
-                {/* Colour strip on left edge */}
                 <View style={[styles.colourStrip, { backgroundColor: pinColour }]} />
-
                 <View style={styles.cardBody}>
 
-                  {/* Media type badge */}
+                  {/* Type badge */}
                   <View style={styles.topRow}>
                     <View style={[styles.typeBadge, { backgroundColor: pinColour + '22' }]}>
                       <Text style={[styles.typeBadgeText, { color: pinColour }]}>
@@ -174,7 +158,7 @@ export default function DiscoverScreen() {
                   {/* Event name */}
                   <Text style={styles.eventTitle}>{item.title}</Text>
 
-                  {/* Theme OR individual media items */}
+                  {/* Theme OR media list */}
                   {item.theme ? (
                     <Text style={styles.themeLabel}>✨ Theme: {item.theme}</Text>
                   ) : (
@@ -188,7 +172,7 @@ export default function DiscoverScreen() {
                     </View>
                   )}
 
-                  {/* Date + restaurant pills */}
+                  {/* Date + restaurant */}
                   <View style={styles.pillRow}>
                     <View style={styles.pill}>
                       <Text style={styles.pillText}>
@@ -202,7 +186,7 @@ export default function DiscoverScreen() {
                     </View>
                   </View>
 
-                  {/* Dietary options */}
+                  {/* Dietary */}
                   {item.dietary_options?.length > 0 && (
                     <Text style={styles.dietary}>
                       🥗 {item.dietary_options.map(d => d.replace('_', ' ')).join(' · ')}
@@ -220,13 +204,12 @@ export default function DiscoverScreen() {
   );
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f0',
   },
+
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
@@ -238,12 +221,10 @@ const styles = StyleSheet.create({
     color: '#666',
   },
 
-  // Map
   map: {
     height: SCREEN_HEIGHT * 0.45,
   },
 
-  // Map pin callout bubble
   callout: {
     backgroundColor: 'white',
     borderRadius: 10,
@@ -273,7 +254,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  // Event list
   listContainer: {
     flex: 1,
     paddingHorizontal: 14,
@@ -286,7 +266,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
-  // Event card
   eventCard: {
     flexDirection: 'row',
     backgroundColor: 'white',
@@ -311,6 +290,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 12,
   },
+
   topRow: {
     flexDirection: 'row',
     marginBottom: 6,
@@ -324,12 +304,14 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
+
   eventTitle: {
     fontSize: 14,
     fontWeight: '600',
     color: '#1a1a1a',
     marginBottom: 6,
   },
+
   themeLabel: {
     fontSize: 12,
     color: '#555',
@@ -344,6 +326,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#555',
   },
+
   pillRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -366,6 +349,7 @@ const styles = StyleSheet.create({
   pillTextGreen: {
     color: '#1D9E75',
   },
+
   dietary: {
     fontSize: 11,
     color: '#888',
