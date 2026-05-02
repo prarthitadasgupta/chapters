@@ -59,15 +59,12 @@ export default function DiscoverScreen() {
   }, []);
 
   async function fetchEvents() {
-    const { data, error } = await supabase
-      .from('events')
-      .select(`*, event_media(*)`)
-      .gte('event_date', new Date().toISOString())
-      .order('event_date', { ascending: true });
+    // Test this first — no join
+const { data, error } = await supabase
+  .from('event_media')
+  .select('*');
 
-    if (error) console.error('Error:', error.message);
-    else setEvents(data ?? []);
-    setLoading(false);
+console.log('media test:', data, error);
   }
 
   function formatDate(dateString: string) {
